@@ -1800,6 +1800,7 @@ async fn activation_writes_the_plans_scheduling_limits_and_keeps_hand_edits_nobo
         store.save_observing_settings(&global).unwrap();
         let mut rig = Settings::empty(Scope::Rig, a.rig);
         rig.scheduling.dither_every = Some(3);
+        rig.scheduling.flats_handling = Some(2);
         store.save_observing_settings(&rig).unwrap();
         let mut project = Settings::empty(Scope::Project, a.project);
         project.scheduling.minimum_altitude_degrees = Some(30.0);
@@ -1842,9 +1843,9 @@ async fn activation_writes_the_plans_scheduling_limits_and_keeps_hand_edits_nobo
     };
     let row = || {
         a.db.query_row(
-            "SELECT minimumtime, minimumaltitude, meridianwindow, ditherevery, horizonoffset FROM project WHERE name='Heart Nebula'",
+            "SELECT minimumtime, minimumaltitude, meridianwindow, ditherevery, horizonoffset, flatsHandling FROM project WHERE name='Heart Nebula'",
             [],
-            |row| Ok((row.get::<_, i64>(0)?, row.get::<_, f64>(1)?, row.get::<_, i64>(2)?, row.get::<_, i64>(3)?, row.get::<_, f64>(4)?)),
+            |row| Ok((row.get::<_, i64>(0)?, row.get::<_, f64>(1)?, row.get::<_, i64>(2)?, row.get::<_, i64>(3)?, row.get::<_, f64>(4)?, row.get::<_, i64>(5)?)),
         )
         .unwrap()
     };
@@ -1856,9 +1857,9 @@ async fn activation_writes_the_plans_scheduling_limits_and_keeps_hand_edits_nobo
     assert_eq!(action, "create");
     assert_eq!(
         detail,
-        "minimum altitude 0° → 30°, meridian window off → 20 min, dither per template → every 3"
+        "minimum altitude 0° → 30°, meridian window off → 20 min, dither per template → every 3, flats off → every 2 sessions"
     );
-    assert_eq!(row(), (30, 30.0, 20, 3, 0.0));
+    assert_eq!(row(), (30, 30.0, 20, 3, 0.0, 2));
 
     // By hand in Target Scheduler: a planned limit and one nobody planned.
     a.db.execute(
@@ -1872,7 +1873,7 @@ async fn activation_writes_the_plans_scheduling_limits_and_keeps_hand_edits_nobo
     assert_eq!(detail, "minimum altitude 10° → 30°");
     assert_eq!(
         row(),
-        (30, 30.0, 20, 3, 5.0),
+        (30, 30.0, 20, 3, 5.0, 2),
         "the horizon offset nobody planned stays"
     );
 

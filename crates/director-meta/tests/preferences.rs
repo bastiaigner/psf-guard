@@ -377,6 +377,7 @@ fn scheduling_limits_inherit_and_say_where_each_came_from() {
     let mut settings = Settings::empty(Scope::Rig, rig);
     settings.site_id = Some(site);
     settings.scheduling.dither_every = Some(2);
+    settings.scheduling.flats_handling = Some(100);
     store.save_observing_settings(&settings).unwrap();
     let mut settings = Settings::empty(Scope::Project, project);
     settings.scheduling.minimum_altitude_degrees = Some(35.0);
@@ -388,6 +389,7 @@ fn scheduling_limits_inherit_and_say_where_each_came_from() {
         .scheduling;
     assert_eq!(resolved.values.minimum_altitude_degrees, 35.0);
     assert_eq!(resolved.values.dither_every, 2);
+    assert_eq!(resolved.values.flats_handling, 100);
     assert_eq!(resolved.values.horizon_offset_degrees, 4.5);
     assert!(resolved.values.use_custom_horizon);
     assert_eq!(
@@ -397,6 +399,7 @@ fn scheduling_limits_inherit_and_say_where_each_came_from() {
     let scope = |field: &str| resolved.sources.get(field).map(|source| source.scope);
     assert_eq!(scope("minimum_altitude_degrees"), Some(Scope::Project));
     assert_eq!(scope("dither_every"), Some(Scope::Rig));
+    assert_eq!(scope("flats_handling"), Some(Scope::Rig));
     assert_eq!(scope("horizon_offset_degrees"), Some(Scope::Site));
     assert_eq!(scope("minimum_time_minutes"), None);
 
@@ -425,6 +428,10 @@ fn scheduling_limits_inherit_and_say_where_each_came_from() {
         },
         SchedulingOverrides {
             meridian_window_minutes: Some(24 * 60),
+            ..Default::default()
+        },
+        SchedulingOverrides {
+            flats_handling: Some(8),
             ..Default::default()
         },
     ] {

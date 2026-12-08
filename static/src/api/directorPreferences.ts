@@ -26,6 +26,7 @@ export interface SchedulingOverrides {
   filter_switch_frequency?: number | null;
   dither_every?: number | null;
   smart_exposure_order?: boolean | null;
+  flats_handling?: number | null;
 }
 export interface SchedulingValues {
   minimum_time_minutes: number;
@@ -39,6 +40,7 @@ export interface SchedulingValues {
   filter_switch_frequency: number;
   dither_every: number;
   smart_exposure_order: boolean;
+  flats_handling: number;
 }
 export interface ObservingSettings {
   scope: PreferenceScope;

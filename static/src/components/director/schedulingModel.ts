@@ -6,13 +6,14 @@ export type LimitKey = keyof SchedulingValues;
 export interface LimitSpec {
   key: LimitKey;
   label: string;
-  kind: 'number' | 'flag';
+  kind: 'number' | 'flag' | 'choice';
   unit?: string;
   min?: number;
   max?: number;
   step?: number;
   /** What 0 means, when it means "off" rather than a value. */
   zero?: string;
+  options?: Array<[number, string]>;
   hint: string;
 }
 
@@ -29,17 +30,21 @@ export const LIMITS: LimitSpec[] = [
   { key: 'dither_every', label: 'Dither every', kind: 'number', unit: 'frames', min: 0, max: 10000, step: 1, zero: 'per template', hint: "Exposures between dithers; 0 follows each exposure template's setting." },
   { key: 'filter_switch_frequency', label: 'Filter switch every', kind: 'number', unit: 'frames', min: 0, max: 10000, step: 1, zero: 'automatic', hint: 'Exposures before changing filter; 0 lets Target Scheduler decide.' },
   { key: 'smart_exposure_order', label: 'Smart exposure order', kind: 'flag', hint: 'Let Target Scheduler order exposures for the best conditions.' },
+  { key: 'flats_handling', label: 'Flats handling', kind: 'choice', hint: 'When Target Scheduler takes flats for the project.', options: [
+    [0, 'Off'], ...[1, 2, 3, 4, 5, 6, 7].map((n): [number, string] => [n, `Every ${n} session${n === 1 ? '' : 's'}`]), [100, 'Target completion'], [200, 'Immediate'],
+  ] },
 ];
 
 /** Target Scheduler's defaults, what an unset limit falls back to. */
 export const TS_DEFAULTS: SchedulingValues = {
   minimum_time_minutes: 30, minimum_altitude_degrees: 0, maximum_altitude_degrees: 0, use_custom_horizon: false,
-  horizon_offset_degrees: 0, meridian_window_minutes: 0, filter_switch_frequency: 0, dither_every: 0, smart_exposure_order: false,
+  horizon_offset_degrees: 0, meridian_window_minutes: 0, filter_switch_frequency: 0, dither_every: 0, smart_exposure_order: false, flats_handling: 0,
 };
 
 export function describeLimit(spec: LimitSpec, value: number | boolean | null | undefined): string {
   if (value == null) return 'Director session';
   if (spec.kind === 'flag') return value ? 'on' : 'off';
+  if (spec.kind === 'choice') return spec.options?.find(([option]) => option === value)?.[1].toLowerCase() ?? String(value);
   if (value === 0 && spec.zero) return spec.zero;
   return `${value}${spec.unit === '°' ? '°' : ` ${spec.unit}`}`;
 }
