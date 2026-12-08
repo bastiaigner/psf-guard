@@ -382,9 +382,9 @@ longer exposes per-project importance, weights, presets or switching scores.
 
 A plan carries Target Scheduler's per-project scheduling limits: minimum time,
 minimum and maximum altitude, custom horizon and its offset, meridian window,
-filter switch frequency, dither interval and smart exposure order. Set the defaults once on
-a plan's **Priority and defaults** tab, for every plan or a site (pick the
-scope at the top). A rig's own are in its **Setup**, under **Limits and
+filter switch frequency, dither interval, smart exposure order and flats
+handling. Set the defaults once on a plan's **Priority and defaults** tab,
+for every plan or a site (pick the scope at the top). A rig's own are in its **Setup**, under **Limits and
 delivery**, beside the planning limits Director plans with. Set one plan's own
 on its **Rigs** tab under
 **Scheduling limits for every rig**, where a table shows what each rig gets and where each

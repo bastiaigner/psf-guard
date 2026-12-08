@@ -38,6 +38,9 @@ pub struct SchedulingOverrides {
     pub dither_every: Option<u32>,
     /// Let Target Scheduler order exposures for the best conditions.
     pub smart_exposure_order: Option<bool>,
+    /// Flats after 1–7 sessions, 100 at target completion, 200 immediately;
+    /// 0 turns them off.
+    pub flats_handling: Option<u32>,
 }
 
 /// Every scheduling limit with a value: an override, else a default from a
@@ -57,6 +60,7 @@ pub struct SchedulingValues {
     pub filter_switch_frequency: u32,
     pub dither_every: u32,
     pub smart_exposure_order: bool,
+    pub flats_handling: u32,
 }
 
 impl Default for SchedulingValues {
@@ -74,6 +78,7 @@ impl Default for SchedulingValues {
             filter_switch_frequency: 0,
             dither_every: 0,
             smart_exposure_order: false,
+            flats_handling: 0,
         }
     }
 }
@@ -113,6 +118,7 @@ impl SchedulingOverrides {
             && within(self.meridian_avoidance_after_minutes, 360)
             && within(self.filter_switch_frequency, 10_000)
             && within(self.dither_every, 10_000)
+            && self.flats_handling.is_none_or(|v| v <= 7 || v == 100 || v == 200)
         {
             Ok(())
         } else {
@@ -152,6 +158,7 @@ pub fn resolve_scheduling(layers: &[(&SchedulingOverrides, Source)]) -> Resolved
         take!(filter_switch_frequency);
         take!(dither_every);
         take!(smart_exposure_order);
+        take!(flats_handling);
     }
     ResolvedScheduling { values, sources }
 }

@@ -3256,7 +3256,7 @@ pub(super) struct Limit {
     pub(super) value: f64,
 }
 
-pub(super) fn limits(values: &SchedulingValues) -> [Limit; 9] {
+pub(super) fn limits(values: &SchedulingValues) -> [Limit; 10] {
     let flag = |v: bool| if v { 1.0 } else { 0.0 };
     [
         Limit {
@@ -3313,6 +3313,12 @@ pub(super) fn limits(values: &SchedulingValues) -> [Limit; 9] {
             label: "smart exposure order",
             value: flag(values.smart_exposure_order),
         },
+        Limit {
+            field: "flats_handling",
+            column: "flatsHandling",
+            label: "flats",
+            value: values.flats_handling.into(),
+        },
     ]
 }
 
@@ -3330,6 +3336,13 @@ pub(super) fn describe(field: &str, value: f64) -> String {
         "filter_switch_frequency" if whole == 0 => "automatic".into(),
         "dither_every" if whole == 0 => "per template".into(),
         "filter_switch_frequency" | "dither_every" => format!("every {whole}"),
+        "flats_handling" => match whole {
+            0 => "off".into(),
+            100 => "target completion".into(),
+            200 => "immediate".into(),
+            1 => "every 1 session".into(),
+            _ => format!("every {whole} sessions"),
+        },
         _ => {
             if value != 0.0 {
                 "on".into()
