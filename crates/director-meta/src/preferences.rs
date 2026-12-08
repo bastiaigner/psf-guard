@@ -118,7 +118,9 @@ impl SchedulingOverrides {
             && within(self.meridian_avoidance_after_minutes, 360)
             && within(self.filter_switch_frequency, 10_000)
             && within(self.dither_every, 10_000)
-            && self.flats_handling.is_none_or(|v| v <= 7 || v == 100 || v == 200)
+            && self
+                .flats_handling
+                .is_none_or(|v| v <= 7 || v == 100 || v == 200)
         {
             Ok(())
         } else {
